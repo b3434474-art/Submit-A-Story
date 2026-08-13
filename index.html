@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Submit a Story</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#111827;color:#f9fafb;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px}main{width:min(700px,100%);background:#1f2937;padding:28px;border-radius:18px;box-sizing:border-box}h1{margin-top:0}textarea{width:100%;min-height:260px;box-sizing:border-box;border:0;border-radius:12px;padding:14px;font:inherit;resize:vertical}button{margin-top:12px;padding:12px 18px;border:0;border-radius:10px;font-weight:700;cursor:pointer}#message{margin-top:14px;min-height:24px}.note{color:#cbd5e1;font-size:.95rem}.count{float:right;color:#94a3b8}
+</style>
+</head>
+<body><main>
+<h1>📖 Submit a Story</h1>
+<p class="note">Send a story for the streamer to read on stream. Your story is submitted anonymously and is not shown publicly.</p>
+<p class="note"><strong>Please do not include names, addresses, phone numbers, school names, passwords, or other private information.</strong></p>
+<label for="story">Your story <span class="count" id="count">0/5000</span></label>
+<textarea id="story" maxlength="5000" placeholder="Tell your story..."></textarea>
+<button id="submit">Submit anonymously</button>
+<div id="message" role="status"></div>
+</main>
+<script>
+const endpoint='https://twayyjlwxjrvqmgjesft.supabase.co/functions/v1/viewer-stories';
+const story=document.querySelector('#story'), count=document.querySelector('#count'), button=document.querySelector('#submit'), message=document.querySelector('#message');
+story.addEventListener('input',()=>count.textContent=`${story.value.length}/5000`);
+button.addEventListener('click',async()=>{const text=story.value.trim();if(!text){message.textContent='Please enter a story.';return}button.disabled=true;message.textContent='Submitting...';try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit',story:text})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Submission failed.');story.value='';count.textContent='0/5000';message.textContent='✅ Story submitted anonymously!';}catch(e){message.textContent='❌ '+e.message;}finally{button.disabled=false}});
+</script>
+</body></html>
